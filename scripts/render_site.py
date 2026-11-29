@@ -781,7 +781,7 @@ def render_page(source, relative, templates, writers, collections=None, gallery_
 
     if is_reading_room:
         content = render_reading_room(page, content, slug, templates, writers, collections, prefix)
-        ensure_asset(style_names, "reading-room.css?v=5")
+        ensure_asset(style_names, "reading-room.css?v=6")
         if "reading_author" in page or "reading_group" in page:
             ensure_asset(style_names, "illustrations.css?v=3")
         if page.get("reading_index"):
@@ -799,7 +799,7 @@ def render_page(source, relative, templates, writers, collections=None, gallery_
     if READER_ARTICLE.search(content):
         ensure_asset(style_names, "reader.css?v=4")
         ensure_asset(style_names, "illustrations.css?v=3")
-        ensure_asset(script_names, "ufalit-reader.js?v=3")
+        ensure_asset(script_names, "ufalit-reader.js?v=4")
 
     content = expand_writer_refs(content, prefix, templates, writers)
     content = expand_illustrations(content, templates["zoom-image"])

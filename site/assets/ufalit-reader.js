@@ -67,19 +67,15 @@
   if (!body) return;
   const tools = document.createElement('div');
   tools.className = 'reader-tools';
-  tools.innerHTML = `<button class="reader-focus-button" type="button" aria-pressed="false" title="Режим чтения без навигации. Escape — выйти">Только текст</button>
-    <div class="reader-progress"><progress max="100" value="0" aria-label="Прочитанная часть текста"></progress><span>0%</span></div>`;
+  tools.innerHTML = '<button class="reader-focus-button" type="button" aria-pressed="false" title="Режим чтения без навигации. Escape — выйти">Только текст</button>';
   header.append(tools);
   const focus = tools.querySelector('button');
-  const progress = tools.querySelector('progress');
-  const percentage = tools.querySelector('.reader-progress span');
   function setFocused(value) {
     const top = header.getBoundingClientRect().top;
     document.body.classList.toggle('is-reading-focused', value);
     focus.setAttribute('aria-pressed', String(value));
     focus.textContent = value ? 'Вернуть навигацию' : 'Только текст';
     window.scrollBy({top: header.getBoundingClientRect().top - top, behavior: 'instant'});
-    updateProgress();
   }
   focus.addEventListener('click', () => setFocused(focus.getAttribute('aria-pressed') !== 'true'));
   document.addEventListener('keydown', event => {
@@ -103,13 +99,7 @@
     resume.querySelector('button').addEventListener('click', () => {
       resume.remove();
       window.scrollTo({top: bodyTop() + saved * Math.max(0, body.offsetHeight - window.innerHeight), behavior: 'instant'});
-      updateProgress();
     });
-  }
-  function updateProgress() {
-    const value = Math.round(currentPosition() * 100);
-    progress.value = value;
-    percentage.textContent = `${value}%`;
   }
   let saveTimer;
   let didRead = false;
@@ -120,15 +110,10 @@
     try { localStorage.setItem(key, String(position)); } catch { /* Optional persistence. */ }
   }
   window.addEventListener('scroll', () => {
-    updateProgress();
     if (currentPosition() > .03) didRead = true;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(savePosition, 350);
   }, {passive: true});
-  window.addEventListener('resize', updateProgress);
-  for (const button of header.querySelectorAll('[data-reader-scale]')) button.addEventListener('click', updateProgress);
   window.addEventListener('pagehide', savePosition);
   document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
-  document.fonts.ready.then(updateProgress);
-  updateProgress();
 })();
