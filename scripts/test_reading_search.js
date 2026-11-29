@@ -17,8 +17,9 @@ const documents = JSON.parse(execFileSync('python3', ['-c', [
 const index = search.prepare(documents);
 const find = query => search.search(index, query);
 const school = '../reading-yanabi-shkolnik/';
+const eclipse = '../reading-karim-lunar-eclipse/';
 
-assert.equal(documents.length, 7);
+assert.equal(documents.length, 8);
 assert.ok(find('Хулиганов').some(hit => hit.document.href === school));
 assert.equal(find('Янаби Хулиганов')[0].document.href, school);
 assert.equal(find('Янаби Хулиганов несуществующееслово').length, 0);
@@ -27,7 +28,10 @@ assert.equal(find('«прилежно учимся»').length, 0);
 assert.equal(find('ПЕСНЯ ОКТЯБРЕНКА')[0].document.href, '../reading-yanabi-pesnya-oktyabrenka/');
 assert.equal(find('Гильманова Насырова 1928').length, 4);
 assert.equal(find('Амирова').length, 4);
-for (const query of ['Мустай Карим', 'Киекбаев', 'Бикчентаев', 'Газим Шафиков', '"Цветы на камне"']) {
+assert.equal(find('Мустай Карим')[0].document.href, eclipse);
+assert.equal(find('"В ночь лунного затмения"')[0].document.href, eclipse);
+assert.equal(find('Зубаржат')[0].document.href, eclipse);
+for (const query of ['Киекбаев', 'Бикчентаев', 'Газим Шафиков', '"Цветы на камне"']) {
   assert.equal(find(query).length, 0, query);
 }
 assert.deepEqual(search.terms('"слон и петух" ЁЖ ёж'), ['слон и петух', 'еж']);

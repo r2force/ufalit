@@ -52,9 +52,9 @@ class ReadingRoomTests(unittest.TestCase):
     def test_catalogue_covers_every_reading_material_once(self):
         writers = [item['writer'] for item in self.collections]
         works = [work['slug'] for item in self.collections for work in item['works']]
-        self.assertEqual(writers, ['aksakov', 'yanabi'])
+        self.assertEqual(writers, ['aksakov', 'karim', 'yanabi'])
         self.assertEqual(len(writers), len(set(writers)))
-        self.assertEqual(len(works), 7)
+        self.assertEqual(len(works), 8)
         self.assertEqual(len(works), len(set(works)))
         pages = {p.parent.name for p in (self.root / 'site/pages').glob('reading-*/index.html')
                  if not p.parent.name.startswith('reading-author-')}
@@ -95,7 +95,7 @@ class ReadingRoomTests(unittest.TestCase):
 
     def test_full_text_index_contains_only_retained_works(self):
         documents = render_site.reading_search_documents(self.collections, self.writers)
-        self.assertEqual(len(documents), 7)
+        self.assertEqual(len(documents), 8)
         by_url = {item['href']: item for item in documents}
         self.assertIn('Хулиганов перевоспитываем.', by_url['../reading-yanabi-shkolnik/']['text'])
         self.assertIn('Теперь я вырос, октябренком стал,', next(item['text'] for item in documents if item['title'] == 'Песня октябрёнка'))
@@ -218,17 +218,18 @@ class ReadingRoomTests(unittest.TestCase):
 
 
     def test_removed_reading_pages_and_crosslinks_are_absent(self):
-        removed = ('karim', 'bikchentaev', 'kiekbaev', 'shafikov')
+        removed = ('bikchentaev', 'kiekbaev', 'shafikov')
         for path in (self.root / 'site/pages').glob('reading-*/index.html'):
             self.assertFalse(any(path.parent.name.startswith(f'reading-{key}-') or
                                  path.parent.name == f'reading-author-{key}' for key in removed))
         for path in (self.root / 'site').rglob('*.html'):
-            self.assertNotRegex(path.read_text(), r'reading-(?:author-)?(?:karim|bikchentaev|kiekbaev|shafikov)(?:/|-)')
+            self.assertNotRegex(path.read_text(), r'reading-(?:author-)?(?:bikchentaev|kiekbaev|shafikov)(?:/|-)|reading-karim-(?!lunar-eclipse/)')
         _, profile = self.render('personalities')
         links = [attrs['href'] for tag, attrs in Document(profile).tags
                  if tag == 'a' and attrs.get('class') == 'profile-reading-link']
-        self.assertEqual(links, ['../../pages/reading-author-aksakov/', '../../pages/reading-author-yanabi/'])
-        for key in removed:
+        self.assertEqual(links, ['../../pages/reading-author-aksakov/', '../../pages/reading-author-karim/',
+                                 '../../pages/reading-author-yanabi/'])
+        for key in ('karim', *removed):
             self.assertIn(f'id="person-{key}"', profile)
         self.assertIn('id="shafikov-dedications"', profile)
         self.assertFalse(self.redirects())
